@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QPI Add-on Cameras</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1f23;--muted:#5d636d;--line:#dcd8cf;--card:#fff;--a:#2f6f9f;--b:#b5562c;--code:#f1eee7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181c;--fg:#e6e4df;--muted:#a1a6ae;--line:#33373e;--card:#1e2126;--a:#6fa8d6;--b:#e08a5f;--code:#262a30}}
+:root[data-theme="dark"]{--bg:#16181c;--fg:#e6e4df;--muted:#a1a6ae;--line:#33373e;--card:#1e2126;--a:#6fa8d6;--b:#e08a5f;--code:#262a30}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 80px}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25}
+h1{font-size:1.9rem;margin:.2em 0}
+h2{font-size:1.35rem;margin-top:2.2em;border-bottom:1px solid var(--line);padding-bottom:.3em}
+h3{font-size:1.05rem;margin-top:1.6em}
+.sub{color:var(--muted);font-family:system-ui,sans-serif;font-size:.92rem}
+.tag-a{color:var(--a);font-weight:600}.tag-b{color:var(--b);font-weight:600}
+table{width:100%;border-collapse:collapse;font-family:system-ui,sans-serif;font-size:.88rem;margin:1em 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+.wrap{overflow-x:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:1em 0}
+.note{border-left:3px solid var(--muted);padding:.2em 1em;color:var(--muted);font-size:.93rem}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:system-ui,sans-serif;fill:var(--fg)}
+.eq{font-family:"Cambria Math",Georgia,serif;text-align:center;margin:.8em 0;font-size:1.05rem}
+ol.refs{font-size:.88rem}
+a{color:var(--a)}
+</style>
+</head>
+<body>
+<main>
+<p class="sub"><a href="https://jenuchacko.github.io/notes/qobm/">← qOBM notes</a></p>
+<h1>Quantitative phase imaging add-ons: Phi Optics vs Phasics</h1>
+<p class="sub">How SLIM/GLIM (Phi Optics) and QWLSI (Phasics SID4) work, how much they show up in the literature, and how the two companies compare. Compiled 30 Nov 2026 from the vendor sites plus the primary papers.</p>
+
+<div class="note"><b>Disclaimer.</b> This is an independent summary written while learning about quantitative phase imaging. I have no affiliation with Phi Optics or Phasics and received nothing from either company. Specs and product claims come from the vendors' public web pages (accessed 30 Nov 2026) and may have changed since. The literature notes come from the primary papers and general knowledge of the field. They are not a systematic citation analysis, so treat them as approximate, and check with the vendors and the original papers before making purchasing decisions or citing anything here. Corrections are welcome.</div>
+
+<h2>1. Common ground: what a QPI camera measures</h2>
+<p>Both products turn an ordinary inverted microscope into a quantitative phase microscope. Neither measures intensity contrast like brightfield. Each pixel reports the optical path difference (OPD), or phase delay, that the specimen adds to the light:</p>
+<p class="eq">φ(x,y) = (2π/λ) · ∫ [n(x,y,z) − n<sub>medium</sub>] dz &nbsp;&nbsp;⇒&nbsp;&nbsp; OPD = φλ/2π</p>
+<p>Because protein, lipid and nucleic acid raise refractive index almost linearly with concentration (refractive increment α ≈ 0.18–0.2 mL/g), integrating OPD over a cell gives its <b>dry mass</b>:</p>
+<p class="eq">m = (1/α) ∬ OPD(x,y) dx dy</p>
+<p>That relation is why both vendors sell their systems for label-free growth, proliferation, cytotoxicity and cell-cycle assays. The two companies differ in how they get φ.</p>
+
+<h2>2. Phi Optics: SLIM and GLIM (phase-shifting, common-path, white light)</h2>
+
+<h3>Origin</h3>
+<p>The techniques come from Gabriel Popescu's Quantitative Light Imaging lab at UIUC (Beckman Institute). The site credits the "late Dr. Gabriel Popescu"; he died in 2022. It covers SLIM patents US 8,184,298, 8,520,213, 9,052,180 and 9,404,857, and GLIM patent US 10,132,609. The site doesn't give a founding date or headquarters.</p>
+
+<h3>SLIM: Spatial Light Interference Microscopy</h3>
+<p>SLIM starts from a <b>Zernike phase-contrast</b> microscope. In phase contrast, the condenser annulus and the objective's phase ring already separate the light into two parts in the back focal plane. The unscattered light (the "reference") goes through the ring, and the light the cell scatters spreads across the whole pupil. The SLIM module goes on the camera port. It relays that back focal plane onto a <b>spatial light modulator (SLM)</b> that is masked to the image of the ring. The SLM shifts the reference by 0, π/2, π and 3π/2, and the camera takes an image at each step. Because both beams travel through the same optics (common path), vibrations and drift cancel. Because the light is a halogen/LED white-light source, there's no laser speckle and the background is very flat. That is the basis for Phi Optics' "nanometer phase sensitivity" claim; the 2011 paper reports about 0.3 nm spatial and 0.03 nm temporal path-length noise.</p>
+<p class="eq">φ = arg[(I<sub>0</sub> − I<sub>π</sub>) + i(I<sub>3π/2</sub> − I<sub>π/2</sub>)] → corrected for the amplitude ratio β of scattered/unscattered light</p>
+
+<svg viewBox="0 0 760 170" role="img" aria-label="SLIM optical path schematic">
+ <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="currentColor" style="fill:var(--muted)"/></marker></defs>
+ <g stroke="var(--muted)" stroke-width="1.5" fill="none">
+  <line x1="20" y1="85" x2="730" y2="85" marker-end="url(#ar)"/>
+ </g>
+ <g font-size="12" text-anchor="middle">
+  <rect x="30" y="55" width="80" height="60" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="70" y="82">White-light</text><text x="70" y="98">+ annulus</text>
+  <rect x="135" y="55" width="80" height="60" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="175" y="90">Sample</text>
+  <rect x="240" y="55" width="105" height="60" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="292" y="82">Phase-contrast</text><text x="292" y="98">objective</text>
+  <rect x="370" y="45" width="230" height="80" rx="6" fill="none" stroke="var(--a)" stroke-dasharray="5 4"/>
+  <text x="485" y="40" style="fill:var(--a)">SLIM module (camera port)</text>
+  <rect x="385" y="60" width="90" height="50" rx="6" fill="var(--card)" stroke="var(--a)"/><text x="430" y="82">Fourier lens</text><text x="430" y="98">relay</text>
+  <rect x="495" y="60" width="90" height="50" rx="6" fill="var(--card)" stroke="var(--a)"/><text x="540" y="82">SLM: ring</text><text x="540" y="98">0,π/2,π,3π/2</text>
+  <rect x="625" y="55" width="90" height="60" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="670" y="82">sCMOS</text><text x="670" y="98">4 frames → φ</text>
+  <text x="380" y="155" fill="var(--muted)" font-size="11">Same path for reference and scattered light (common path), so vibration and drift cancel</text>
+ </g>
+</svg>
+
+<h3>GLIM: Gradient Light Interference Microscopy</h3>
+<p>GLIM applies the same idea to a <b>DIC</b> microscope. The two sheared DIC beams interfere, and a liquid-crystal retarder steps the phase difference between them (4 frames). What GLIM measures is the phase <i>gradient</i> along the shear direction, which is then integrated. With high-NA white light, the short coherence acts as an optical section and suppresses multiple-scattering background. That's why the company sells GLIM for "100s microns thick specimens": embryos, organoids, spheroids, brain slices. Through-focus stacks can be reconstructed by deconvolution as 3D refractive-index tomograms.</p>
+
+<h3>Products</h3>
+<ul>
+ <li><b>CellVista SLIM</b>: add-on for phase-contrast microscopes from Zeiss, Nikon, Leica and Olympus. Works with 10×–100× dry or immersion objectives, has a built-in sCMOS for correlative fluorescence, and handles slides and multiwell plates.</li>
+ <li><b>CellVista GLIM</b>: the same type of add-on for DIC microscopes, aimed at thick samples and 3D tomography.</li>
+ <li><b>CellVista AI / PICS</b> (Phase Imaging with Computational Specificity): a neural network trained on paired QPI and fluorescence images to make "digital stains" (nucleus, cytoplasm, viability, cell cycle) from the phase image in real time. The stains are then used to segment the cells for dry-mass readouts. Software also includes halo correction for phase-contrast artifacts.</li>
+</ul>
+<p class="note">The website lists almost no numbers: no frame rate, no sensitivity figure, no resolution. The values below come from the papers. Lateral resolution is set by the objective (diffraction limited, since it uses the full pupil). Phase-shift acquisition needs ≥4 camera frames, and the SLM/LCVR switching adds time. Papers report roughly 8–15 phase images/s for SLIM, so it's slower than single-shot methods for fast dynamics.</p>
+
+<h2>3. Phasics: SID4 cameras and QWLSI (single-shot wavefront sensing)</h2>
+
+<h3>Origin</h3>
+<p>Phasics S.A. was founded in 2003 in Saint-Aubin (Paris-Saclay), France, with a US office in Boulder, CO. It started as an optical-metrology and laser wavefront-sensing company, adapting ONERA work on multi-wave lateral shearing interferometry. It moved into biology with the SID4 Bio through collaborations with Serge Monneret's group at Institut Fresnel, Marseille (Bon et al., 2009). The company says more than 90% of revenue is earned abroad, and that it holds ISO 9001:2015 certification.</p>
+
+<h3>QWLSI: Quadriwave Lateral Shearing Interferometry</h3>
+<p>The SID4 is a camera with a <b>2D diffraction grating</b> (a "modified Hartmann mask") placed a few millimetres in front of the sensor. The grating splits the incoming wavefront into <b>four replicas</b> that are tilted slightly in x and y. These overlap on the sensor and make a crossed fringe pattern. Any local tilt in the wavefront, i.e. a phase gradient from the specimen, shifts those fringes. Fourier demodulation of one image gives ∂φ/∂x and ∂φ/∂y. Integrating the gradients in 2D gives the phase map, and the DC term gives the intensity image, from the same frame.</p>
+
+<svg viewBox="0 0 760 150" role="img" aria-label="QWLSI schematic">
+ <g font-size="12" text-anchor="middle">
+  <rect x="20" y="45" width="100" height="60" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="70" y="72">Any microscope</text><text x="70" y="88">(white light OK)</text>
+  <line x1="120" y1="75" x2="200" y2="75" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="200" y="30" width="370" height="90" rx="6" fill="none" stroke="var(--b)" stroke-dasharray="5 4"/>
+  <text x="385" y="24" style="fill:var(--b)">SID4 camera (C-mount)</text>
+  <line x1="240" y1="40" x2="240" y2="110" stroke="var(--b)" stroke-width="4" stroke-dasharray="3 3"/>
+  <text x="240" y="135">2D grating</text>
+  <g stroke="var(--b)" stroke-width="1.2"><line x1="242" y1="75" x2="520" y2="55"/><line x1="242" y1="75" x2="520" y2="95"/><line x1="242" y1="75" x2="520" y2="65"/><line x1="242" y1="75" x2="520" y2="85"/></g>
+  <text x="380" y="50" font-size="11">4 sheared replicas</text>
+  <rect x="520" y="40" width="14" height="70" fill="var(--muted)"/><text x="527" y="135">sensor</text>
+  <line x1="570" y1="75" x2="610" y2="75" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="610" y="45" width="130" height="60" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="675" y="68">1 frame →</text><text x="675" y="84">∇φ → ∫ → φ + I</text>
+ </g>
+</svg>
+
+<p>Key properties: it's <b>single-shot</b>, so speed is limited by the camera. There's <b>no reference arm and no microscope modification</b>, just a C-mount camera swap. It's <b>achromatic</b> and so works with halogen, LED or laser light at 400–1100 nm. And it can be <b>combined with fluorescence</b> through an add-on. The tradeoff is spatial sampling. One phase pixel is about a 4×4 block of sensor pixels, so the phase image is undersampled compared with the raw sensor (416×360 on the SID4 Bio, about 852×720 on the sC8). You need high magnification to reach the diffraction limit. Gradient integration can also spread low-frequency noise.</p>
+
+<h3>Products (biology line)</h3>
+<div class="wrap"><table>
+<tr><th></th><th>SID4 Bio</th><th>SID4 sC8 (sCMOS)</th></tr>
+<tr><td>Phase/intensity sampling</td><td>416 × 360</td><td>852 × 720</td></tr>
+<tr><td>Phase (OPD) resolution</td><td>&lt; 2 nm RMS</td><td>&lt; 2 nm RMS ("sub-nanometric sensitivity")</td></tr>
+<tr><td>Lateral resolution</td><td>down to 0.2 µm (at ×120)</td><td>19.5 µm sampling pitch at the sensor</td></tr>
+<tr><td>Speed</td><td>10 fps</td><td>40 fps; real-time processing up to 10 Hz (PHAST)</td></tr>
+<tr><td>Wavelength</td><td>400–1100 nm</td><td>400–1050 nm</td></tr>
+<tr><td>Dry-mass resolution</td><td>&lt; 0.5 pg</td><td>n/a</td></tr>
+<tr><td>Interface / size</td><td>GigE, 73×71×90 mm, ~450 g</td><td>USB 3.0, 82×89×145 mm, ~1.1 kg; Metamorph, µManager, NIS-Elements drivers</td></tr>
+</table></div>
+<p>The software and modules cover retardance/birefringence imaging (by rotating a polarizer), z-scan tomography, laser-heating thermal imaging (OPD converted to temperature), and segmentation for high-content screening. Phasics also sells SID4 HR/UHR, Kaleo and MultiWAVE for optics and laser metrology, which is most of its business.</p>
+
+<h2>4. How they're used in the literature</h2>
+
+<h3 class="tag-a">Phi Optics (SLIM / GLIM)</h3>
+<ul>
+ <li><b>Foundational papers are highly cited.</b> These are Wang et al., <i>Opt. Express</i> 2011 (SLIM); Nguyen et al., <i>Nat. Commun.</i> 2017 (GLIM); and Kandel et al., <i>Nat. Commun.</i> 2020 (PICS). SLIM is one of the most-cited QPI methods of the 2010s.</li>
+ <li><b>Cell growth and dry mass.</b> Mir et al., <i>PNAS</i> 2011, measured how single cells grow through the cell cycle (E. coli, U2OS). It's the best-known biological result from SLIM, and the method has since been used for cell-cycle, proliferation and cytotoxicity assays.</li>
+ <li><b>Neuroscience.</b> Uses include neuron and neural stem cell growth, dendritic transport (dispersion-relation phase spectroscopy) and acute brain slices with GLIM (Kouzehgarani et al., <i>Cells</i> 2022).</li>
+ <li><b>Thick samples and embryos.</b> GLIM has been used for bovine embryo viability (EVATOM), C. elegans, spheroids and organoids. PICS/AI has been used for viability, cell cycle and sperm/embryo assessment.</li>
+ <li><b>Pathology.</b> SLIM has been used on unstained tissue biopsies for prostate and breast cancer grading and colorectal tissue, often combined with machine learning.</li>
+ <li><b>Pattern of adoption.</b> Most SLIM/GLIM papers come from the Popescu lab (UIUC) and its direct collaborators and alumni (e.g. Kandel, Nguyen, Mir, Hu, Kim). Independent groups using SLIM-type phase shifting more often build their own setups than cite a commercial CellVista system.</li>
+</ul>
+
+<h3 class="tag-b">Phasics (QWLSI / SID4)</h3>
+<ul>
+ <li><b>Foundational biology papers:</b> Bon et al., <i>Opt. Express</i> 2009; Bon et al., <i>J. Biomed. Opt.</i> 2012 (morphometry); Aknoun et al., <i>J. Biomed. Opt.</i> 2015 (dry-mass accuracy); Aknoun et al., <i>Opt. Express</i> 2015 (retardance). Several of these are cited hundreds of times.</li>
+ <li><b>Nanophotonics and thermoplasmonics.</b> This is probably the largest independent user community. Baffou et al., <i>ACS Nano</i> 2012, introduced temperature mapping of heated gold nanoparticles from OPD. Baffou's group (Institut Fresnel) then generalized QWLSI as <b>"cross-grating wavefront microscopy" (CGM)</b>. They use it to measure the mass and polarizability of single nanoparticles, 2D materials, and optical-diffraction tomography (e.g. Khadir et al.). See Baffou, <i>J. Phys. D</i> 2021, for a review.</li>
+ <li><b>Cell biology and drug response.</b> Teitell and Reed (UCLA) used SID4 Bio cameras in "live-cell interferometry" for mass accumulation and drug resistance in cancer cells and T-cell killing (e.g. Zangle et al.; Huang et al., <i>Anal. Chem.</i> 2018). Other uses include cytoskeleton imaging (Bon et al., <i>Biophys. J.</i> 2014), red blood cells/malaria, and lysosome tracking with fluorescence.</li>
+ <li><b>Materials and laser science.</b> SID4 sensors are widely used for laser wavefront characterization, thermal lensing, plasma and gas-jet density (e.g. laser-plasma accelerator facilities), and laser-damage and surface metrology. These papers cite the instrument as a "wavefront sensor" rather than as QPI.</li>
+ <li><b>Pattern of adoption.</b> Use is spread over many groups. Because the device is an off-the-shelf C-mount camera, papers often just list "SID4 Bio (Phasics)" in the methods. The QPI citation footprint is therefore spread out and undercounted, but adoption by independent labs is broader than for SLIM.</li>
+</ul>
+
+<h2>5. Head-to-head comparison</h2>
+<div class="wrap"><table>
+<tr><th></th><th class="tag-a">Phi Optics (CellVista SLIM / GLIM)</th><th class="tag-b">Phasics (SID4 Bio / sC8)</th></tr>
+<tr><td>Principle</td><td>Phase-shifting common-path interferometry (SLM modulates Zernike ring or DIC shear)</td><td>Quadriwave lateral shearing (2D grating, fringe demodulation, gradient integration)</td></tr>
+<tr><td>Shots per phase image</td><td>4 (temporal phase shifting)</td><td>1 (single shot)</td></tr>
+<tr><td>Microscope requirement</td><td>Phase-contrast (SLIM) or DIC (GLIM) objectives and condenser; module on camera port</td><td>Any objective and brightfield illumination; C-mount camera swap</td></tr>
+<tr><td>Illumination</td><td>Halogen/LED white light (low coherence)</td><td>Any: white light, LED, laser, 400–1100 nm</td></tr>
+<tr><td>Phase sensitivity</td><td>"Nanometer" (paper: ~0.3 nm spatial, 0.03 nm temporal)</td><td>&lt; 2 nm RMS (spec sheet); sub-nm with averaging</td></tr>
+<tr><td>Spatial sampling</td><td>Full camera resolution (diffraction-limited by the objective)</td><td>416×360 or 852×720 phase pixels (each about 4×4 sensor pixels); needs higher magnification</td></tr>
+<tr><td>Speed</td><td>Several Hz to ~15 Hz (limited by modulator)</td><td>10–40 fps raw; ~10 Hz real-time processed</td></tr>
+<tr><td>Thick samples</td><td><b>Strong point</b>: GLIM coherence gating for 100s of µm (embryos, organoids, slices)</td><td>z-scan tomography with low-coherence IR; weaker in strongly scattering samples</td></tr>
+<tr><td>Artifacts</td><td>Phase-contrast halo, needs correction; phase unwrapping for thick objects</td><td>Gradient integration can produce low-frequency drift; limited dynamic range for steep gradients</td></tr>
+<tr><td>Fluorescence</td><td>Same sCMOS, registered channels</td><td>Add-on for phase and fluorescence on the same camera</td></tr>
+<tr><td>Software / AI</td><td>CellVista; PICS digital staining (a distinctive feature)</td><td>SID4 Bio software/PHAST; segmentation, birefringence, thermal imaging</td></tr>
+<tr><td>Extra modalities</td><td>3D RI tomography, digital pathology, particle analysis</td><td>Birefringence/retardance, nanoscale thermometry, nanoparticle metrology, optics metrology</td></tr>
+<tr><td>Company</td><td>Small US startup; UIUC/Popescu IP; QPI-only</td><td>Est. 2003, France and US office; mostly an optics/laser metrology company, with QPI as a smaller line</td></tr>
+<tr><td>Literature footprint</td><td>High-impact papers concentrated in one academic lineage</td><td>Broad, distributed use (biology, nanophotonics, laser physics)</td></tr>
+</table></div>
+
+<h3>Which one to choose</h3>
+<ul>
+ <li><b>Thick or 3D samples</b> (embryos, organoids, tissue slices): GLIM is the better fit. Neither product is designed for bulk tissue in reflection.</li>
+ <li><b>Fast dynamics, laser or IR illumination, nanoparticles, thermometry, or a shared core microscope</b> you can't modify: the SID4 is more flexible and easier to install.</li>
+ <li><b>Highest spatial phase sensitivity and full-resolution images</b> of thin monolayers in long time-lapses: SLIM is better.</li>
+ <li><b>Vendor and support:</b> Phasics has sold QWLSI cameras since 2004 and also has a larger optics-metrology business. Phi Optics is a smaller company focused only on QPI. Ask either vendor for reference users, service terms and software-update plans.</li>
+</ul>
+
+<h2>6. Relevance to qOBM</h2>
+<p>Both products work in <b>transmission</b> and need thin or semi-transparent samples, with GLIM extending this to about hundreds of µm. qOBM (quantitative oblique back-illumination microscopy; Ledwig &amp; Robles, <i>Biomed. Opt. Express</i> 2019, and <i>Optica</i> 2021) instead uses <b>epi-illumination</b>. Multiply scattered light from deep in the tissue acts as an oblique source behind the focal plane. Asymmetric images are then deconvolved, using the optical transfer function, into quantitative phase. That gives QPI of thick, unprocessed tissue <i>in situ</i> and <i>in vivo</i>, which neither product can do. qOBM's phase gradient comes from differencing opposing oblique illuminations, which is conceptually close to the gradient measurement in GLIM and QWLSI.</p>
+
+<h2>Key references</h2>
+<ol class="refs">
+ <li>Z. Wang et al., "Spatial light interference microscopy (SLIM)," <i>Opt. Express</i> 19, 1016 (2011). <a href="https://doi.org/10.1364/OE.19.001016">doi:10.1364/OE.19.001016</a></li>
+ <li>M. Mir et al., "Optical measurement of cycle-dependent cell growth," <i>PNAS</i> 108, 13124 (2011). <a href="https://doi.org/10.1073/pnas.1100506108">doi:10.1073/pnas.1100506108</a></li>
+ <li>T. H. Nguyen et al., "Gradient light interference microscopy for 3D imaging of unlabeled specimens," <i>Nat. Commun.</i> 8, 210 (2017). <a href="https://doi.org/10.1038/s41467-017-00190-7">doi:10.1038/s41467-017-00190-7</a></li>
+ <li>M. E. Kandel et al., "Phase imaging with computational specificity (PICS) for measuring dry mass changes in sub-cellular compartments," <i>Nat. Commun.</i> 11, 6256 (2020). <a href="https://doi.org/10.1038/s41467-020-20062-x">doi:10.1038/s41467-020-20062-x</a></li>
+ <li>M. E. Kandel et al., "Real-time halo correction in phase contrast imaging," <i>Biomed. Opt. Express</i> 9, 623 (2018). <a href="https://doi.org/10.1364/BOE.9.000623">doi:10.1364/BOE.9.000623</a></li>
+ <li>P. Bon et al., "Quadriwave lateral shearing interferometry for quantitative phase microscopy of living cells," <i>Opt. Express</i> 17, 13080 (2009). <a href="https://doi.org/10.1364/OE.17.013080">doi:10.1364/OE.17.013080</a></li>
+ <li>S. Aknoun et al., "Living cell dry mass measurement using quantitative phase imaging with QWLSI: an accuracy and sensitivity discussion," <i>J. Biomed. Opt.</i> 20, 126009 (2015). <a href="https://doi.org/10.1117/1.JBO.20.12.126009">doi:10.1117/1.JBO.20.12.126009</a></li>
+ <li>S. Aknoun et al., "Quantitative retardance imaging of biological samples using QWLSI," <i>Opt. Express</i> 23, 16383 (2015). <a href="https://doi.org/10.1364/OE.23.016383">doi:10.1364/OE.23.016383</a></li>
+ <li>G. Baffou et al., "Thermal imaging of nanostructures by quantitative optical phase analysis," <i>ACS Nano</i> 6, 2452 (2012). <a href="https://doi.org/10.1021/nn2047586">doi:10.1021/nn2047586</a></li>
+ <li>G. Baffou, "Quantitative phase microscopy using quadriwave lateral shearing interferometry (QLSI): principle, terminology, algorithm and grating shadow description," <i>J. Phys. D</i> 54, 294002 (2021). <a href="https://doi.org/10.1088/1361-6463/abfbf9">doi:10.1088/1361-6463/abfbf9</a></li>
+ <li>J. Huang et al., live-cell interferometry for cancer drug resistance, <i>Anal. Chem.</i> (2018); listed on the Phasics QPI publications page.</li>
+ <li>P. Ledwig &amp; F. E. Robles, "Epi-mode tomographic quantitative phase imaging in thick scattering samples," <i>Biomed. Opt. Express</i> 10, 3605 (2019), <a href="https://doi.org/10.1364/BOE.10.003605">doi:10.1364/BOE.10.003605</a>; "Quantitative 3D refractive index tomography of opaque samples in epi-mode," <i>Optica</i> 8, 6 (2021), <a href="https://doi.org/10.1364/OPTICA.410135">doi:10.1364/OPTICA.410135</a>.</li>
+ <li>Vendor pages: <a href="https://phioptics.com/how-it-works/">phioptics.com/how-it-works</a>; <a href="https://www.phasics.com/en/applications/quantitative-phase-imaging/">phasics.com QPI</a> (accessed 2026-11-30).</li>
+</ol>
+</main>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Images to Gradient</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+
+<p class="kicker"><a href="https://jenuchacko.github.io/notes/qobm/">← qOBM notes</a></p>
+<p class="kicker">qOBM · Lesson 1 · ~15 min</p>
+<h1>Four images, one phase gradient</h1>
+<p class="subtitle">How an epi-illuminated slab of tissue lights itself from behind, and why subtracting two pictures reveals phase.</p>
+
+<div class="box goal">
+<span class="box-title">The one win</span>
+By the end you can write the DPC equation from memory and say exactly which parts of a raw qOBM frame it removes and which it keeps. Every later step in a qOBM build, from the OTF to Tikhonov to calibration, starts from this signal.
+</div>
+
+<h2>1 · The problem qOBM solves</h2>
+<p>
+Quantitative phase imaging gives nanometre-scale optical-path sensitivity with no labels. But nearly every QPI method needs light to pass <em>through</em> the sample to a detector on the other side. A brain or a forearm has no other side.
+<span class="sidenote">Park, Depeursinge &amp; Popescu, <a href="https://doi.org/10.1038/s41566-018-0253-x">Nat. Photonics 12, 112 (2018)</a>: review of QPI, almost all of it in transmission.</span>
+qOBM gets transmission-like phase contrast in <strong>epi-mode</strong>. The illumination fibers and the objective sit on the same side of the tissue.
+<span class="sidenote">Guang et al., <a href="https://doi.org/10.1038/s41467-026-78971-2">Nat. Commun. (2026)</a>, Results §1.</span>
+</p>
+
+<h2>2 · The tissue becomes the condenser</h2>
+<p>
+The key idea comes from Ford, Chu &amp; Mertz (2012). Inject light into thick tissue at a point <em>offset</em> from the objective axis. The photons scatter many times, and some come back up through the focal plane from below. Because they were launched off to one side, the light crossing the focal plane has a <strong>net tilt</strong> away from the fiber. The tissue under the focus acts as a <em>virtual oblique light source</em>.
+<span class="sidenote">Ford, Chu &amp; Mertz, <a href="https://doi.org/10.1038/nmeth.2219">Nat. Methods 9, 1195 (2012)</a>: the original OBM paper.</span>
+</p>
+
+<figure>
+<svg viewBox="0 0 620 230" width="100%" role="img" aria-label="Cross-section: fiber offset left injects light into tissue; multiply scattered light returns upward through the focal plane tilted to the right.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <g style="color: var(--accent-2)" fill="none" stroke="currentColor">
+    <!-- tissue -->
+    <rect x="20" y="70" width="580" height="150" fill="var(--card)" stroke="var(--rule)"/>
+    <text x="590" y="212" text-anchor="end" fill="var(--muted)" stroke="none" font-family="IBM Plex Sans, sans-serif" font-size="12">thick tissue (opaque)</text>
+    <!-- objective -->
+    <path d="M270,10 L350,10 L335,62 L285,62 Z" fill="var(--bg)" stroke="var(--fg)"/>
+    <text x="310" y="38" text-anchor="middle" fill="var(--fg)" stroke="none" font-family="IBM Plex Sans, sans-serif" font-size="12">objective</text>
+    <!-- focal plane -->
+    <line x1="210" y1="110" x2="410" y2="110" stroke="var(--accent)" stroke-dasharray="5 4"/>
+    <text x="415" y="114" fill="var(--accent)" stroke="none" font-family="IBM Plex Sans, sans-serif" font-size="12">focal plane</text>
+    <!-- fiber -->
+    <rect x="120" y="20" width="16" height="50" fill="var(--fg)" stroke="none"/>
+    <text x="128" y="14" text-anchor="middle" fill="var(--fg)" stroke="none" font-family="IBM Plex Sans, sans-serif" font-size="12">LED fiber (+x)</text>
+    <!-- random walk paths -->
+    <path d="M128,72 L140,100 L122,128 L150,150 L175,138 L200,170 L230,160 L250,185 L275,170 L290,150" stroke-width="1.3" opacity=".85"/>
+    <path d="M128,72 L110,105 L135,140 L170,175 L205,190 L240,200 L270,188 L295,160 L310,140" stroke-width="1.3" opacity=".6"/>
+    <path d="M128,72 L150,95 L160,130 L190,120 L215,150 L245,140 L268,155 L285,140" stroke-width="1.3" opacity=".45"/>
+    <!-- emerging rays tilted right -->
+    <line x1="290" y1="150" x2="320" y2="96" stroke-width="2" marker-end="url(#ah)"/>
+    <line x1="310" y1="140" x2="338" y2="96" stroke-width="2" marker-end="url(#ah)"/>
+    <line x1="285" y1="140" x2="305" y2="98" stroke-width="2" marker-end="url(#ah)"/>
+    <text x="350" y="160" fill="currentColor" stroke="none" font-family="IBM Plex Sans, sans-serif" font-size="12">net tilt away from fiber</text>
+    <text x="350" y="175" fill="currentColor" stroke="none" font-family="IBM Plex Sans, sans-serif" font-size="12">= virtual oblique source</text>
+  </g>
+</svg>
+<figcaption>One illumination fiber, one tilt. The handheld probe has four PMMA fibers at 90° around the GRIN lens, giving tilts along +x, −x, +y and −y (Guang 2026, Methods: "System design").</figcaption>
+</figure>
+
+<p>
+Oblique illumination of a weak phase object turns its <strong>phase gradient</strong> into intensity. This is the asymmetric-illumination DPC principle.
+<span class="sidenote">Mehta &amp; Sheppard, <a href="https://doi.org/10.1364/OL.34.001924">Opt. Lett. 34, 1924 (2009)</a>.</span>
+In the simplified model from the supplement (Eq. 1), with background intensity <i>I</i><sub>0</sub>:
+</p>
+<div class="eq">I<sub>x+</sub> = I<sub>0</sub>(1 + α ∂φ/∂x) &nbsp;&nbsp;&nbsp; I<sub>x−</sub> = I<sub>0</sub>(1 − α ∂φ/∂x)</div>
+<p>
+Here α captures how oblique the virtual source is. One raw frame is useless by itself. The gradient term is small and sits on top of absorption, uneven illumination, and out-of-focus haze, all of which live in <i>I</i><sub>0</sub>.
+</p>
+
+<h2>3 · Subtract, then normalize</h2>
+<p>Take the two frames lit from opposite sides and compute:</p>
+<div class="eq">DPC<sub>x</sub> = (I<sub>x+</sub> − I<sub>x−</sub>) / (I<sub>x+</sub> + I<sub>x−</sub>) &nbsp;≈&nbsp; α ∂φ/∂x</div>
+<p>
+Anything multiplied into both frames, such as a dark blood vessel or a dim corner of the field, is in <i>I</i><sub>0</sub> on top and bottom. It <strong>cancels</strong>. What remains is a signed map of the phase slope along x. The same pair along y gives DPC<sub>y</sub>. That's why the probe fires <strong>four</strong> LEDs in sequence, at 100 Hz each, for one 25 Hz phase frame.
+<span class="sidenote">Authors' code (<a href="https://github.com/clover612/qOBMHandheld_ReconstructionCode">main.m</a>) does exactly this: <code>DPC1 = (Ic{1}-Ic{2})./(Ic{2}+Ic{1})</code>. Captures 1/2 and 3/4 are the opposing pairs.</span>
+</p>
+
+<p>
+One more thing the diffuse light provides. It reaches the focal plane from a broad spread of angles with low spatial coherence, so it behaves like a very high-NA, partially coherent condenser. The phase signal therefore comes from a thin slice around focus, not the whole slab. This is where the probe's ~5 µm axial sectioning comes from.
+<span class="sidenote">Ledwig &amp; Robles, <a href="https://doi.org/10.1364/BOE.10.003605">Biomed. Opt. Express 10, 3605 (2019)</a>. Guang 2026, Fig. 1e for the 5 µm bead measurement.</span>
+Lessons 2–3 cover it properly via the phase OTF.
+</p>
+
+<h2>4 · Try it</h2>
+<div class="box">
+<span class="box-title">Predict first</span>
+The phantom below has cells (phase) <em>and</em> a dark, strongly absorbing vessel running diagonally. Before you touch anything: <strong>will the vessel be visible in DPC<sub>x</sub> when noise is zero?</strong> Commit to an answer, then check.
+</div>
+
+<figure>
+<div class="controls">
+  <label>obliquity α <input type="range" id="alpha" min="0.02" max="0.6" step="0.01" value="0.3"><output id="alphaV">0.30</output></label>
+  <label>camera noise σ <input type="range" id="noise" min="0" max="0.06" step="0.002" value="0"><output id="noiseV">0.000</output></label>
+  <label><input type="checkbox" id="absorb" checked> absorbing vessel</label>
+</div>
+<div class="panels">
+  <div class="panel"><canvas id="cPlus"></canvas><div class="lab"><b>I<sub>x+</sub></b>, raw frame</div></div>
+  <div class="panel"><canvas id="cMinus"></canvas><div class="lab"><b>I<sub>x−</sub></b>, raw frame</div></div>
+  <div class="panel"><canvas id="cDpc"></canvas><div class="lab"><b>DPC<sub>x</sub></b>, measured</div></div>
+  <div class="panel"><canvas id="cTrue"></canvas><div class="lab"><b>α ∂φ/∂x</b>, ground truth</div></div>
+</div>
+<figcaption>Simplified model from Supplement Eq. 1–2 with additive Gaussian camera noise. DPC and ground truth share a fixed colour scale (blue −, white 0, red +), so small α looks faint. The real system also has a system PSF; lesson 2 adds it.</figcaption>
+</figure>
+
+<details>
+<summary>Reveal: was your prediction right?</summary>
+<p>With noise at zero, the vessel disappears from DPC<sub>x</sub>. Absorption multiplies both frames equally, so it cancels in the ratio. Now raise σ. The vessel comes back as a <em>noisier stripe</em>: fewer photons reach the camera there, and the division amplifies their relative noise. Now drop α. The signal shrinks and the noise stays the same. A build with weak obliquity (poor fiber placement) has low SNR, however good the camera is.</p>
+</details>
+
+<h2>5 · Retrieval check</h2>
+<p>Answer from memory, without scrolling up. Wrong picks are struck out; keep going until you find the right one.</p>
+<div class="quiz" id="quiz"></div>
+
+<details>
+<summary>Free recall (do this on paper, then open)</summary>
+<p>Write (1) the DPC<sub>x</sub> formula, (2) one thing it cancels, (3) one thing it keeps, (4) why you need a second pair of LEDs.</p>
+<p><strong>Check:</strong> (I<sub>x+</sub> − I<sub>x−</sub>)/(I<sub>x+</sub> + I<sub>x−</sub>) · cancels anything common to both frames: absorption, illumination falloff, global brightness · keeps ≈ α ∂φ/∂x, the signed phase slope along x · one opposed pair only senses slope along its own axis, and integrating to φ needs both ∂φ/∂x and ∂φ/∂y.</p>
+</details>
+
+<hr>
+
+<h2>Read next</h2>
+<p>
+<strong>Primary source:</strong> Ledwig &amp; Robles, <a href="https://doi.org/10.1364/BOE.10.003605">"Epi-mode tomographic quantitative phase imaging in thick scattering samples," Biomed. Opt. Express 10, 3605 (2019)</a>. This is the open-access paper that turned OBM into <em>quantitative</em> OBM. Read the Introduction and the "Theory" section through the DPC definition. Stop before the transfer function, which is lesson 2.
+</p>
+<p>
+For the original intuition, Fig. 1 of <a href="https://doi.org/10.1038/nmeth.2219">Ford, Chu &amp; Mertz 2012</a> is worth two minutes.
+</p>
+
+<div class="box">
+<span class="box-title">Ask your tutor</span>
+Anything unclear? Ask in the Claude Code session. Some questions worth asking: <em>"Why is the virtual source partially coherent?"</em>, <em>"Does I<sub>x+</sub> really have the same I<sub>0</sub> as I<sub>x−</sub> in a real probe?"</em> (it doesn't, quite), <em>"What sets α physically?"</em>
+</div>
+
+<div class="nav">
+  <span>Lesson 1 of the qOBM build track</span>
+  <span><a href="../reference/qobm-build-sheet.html">Reference: build sheet →</a></span>
+</div>
+
+</main>
+
+<script src="../assets/qobm-sim.js"></script>
+<script src="../assets/quiz.js"></script>
+<script>
+(function () {
+  const n = 128;
+  const { phase, absorb } = QOBM.phantom(n, 11);
+  const gx = QOBM.grad(phase, n, 'x');
+  let gmax = 0; for (const v of gx) gmax = Math.max(gmax, Math.abs(v));
+  const g = gx.map(v => v / gmax);                 // normalized gradient, |g| <= 1
+  const $ = id => document.getElementById(id);
+  const noiseSeed = new Float32Array(2 * n * n);   // frozen noise so sliders don't flicker
+  const r = QOBM.rng(3);
+  for (let i = 0; i < noiseSeed.length; i++) noiseSeed[i] = QOBM.randn(r);
+
+  function render() {
+    const a = +$('alpha').value, s = +$('noise').value, useAbs = $('absorb').checked;
+    $('alphaV').textContent = a.toFixed(2);
+    $('noiseV').textContent = s.toFixed(3);
+    const Ip = new Float32Array(n * n), Im = new Float32Array(n * n);
+    const D = new Float32Array(n * n), T = new Float32Array(n * n);
+    for (let i = 0; i < n * n; i++) {
+      const A = useAbs ? absorb[i] : 1;
+      Ip[i] = A * (1 + a * g[i]) + s * noiseSeed[i];
+      Im[i] = A * (1 - a * g[i]) + s * noiseSeed[n * n + i];
+      D[i] = (Ip[i] - Im[i]) / (Ip[i] + Im[i]);
+      T[i] = a * g[i];
+    }
+    QOBM.draw($('cPlus'), Ip, n, { min: 0, max: 1.6 });
+    QOBM.draw($('cMinus'), Im, n, { min: 0, max: 1.6 });
+    QOBM.draw($('cDpc'), D, n, { min: -0.6, max: 0.6, cmap: 'div' });
+    QOBM.draw($('cTrue'), T, n, { min: -0.6, max: 0.6, cmap: 'div' });
+  }
+  ['alpha', 'noise', 'absorb'].forEach(id => $(id).addEventListener('input', render));
+  render();
+
+  Quiz.mount('quiz', [
+    { q: 'In qOBM, where does the oblique illumination at the focal plane come from?',
+      options: [
+        'Light multiply scattered below the focus, returning upward asymmetrically',
+        'A tilted condenser beneath the sample, angled toward objective',
+        'Fiber light reflecting specularly off the tissue surface directly',
+        'GRIN lens tilting its focal cone through field curvature'],
+      answer: 0,
+      why: 'The tissue is its own condenser. Off-axis injected light diffuses and crosses the focal plane from below with a net tilt away from the fiber (Ford 2012).' },
+    { q: 'Why compute (I<sub>+</sub> − I<sub>−</sub>)/(I<sub>+</sub> + I<sub>−</sub>) instead of just I<sub>+</sub> − I<sub>−</sub>?',
+      options: [
+        'Dividing cancels absorption and illumination shared by both images',
+        'Dividing doubles phase sensitivity relative to plain subtraction alone',
+        'Dividing removes shot noise from the low spatial frequencies',
+        'Dividing converts the phase gradient directly into absolute phase'],
+      answer: 0,
+      why: 'The difference alone still scales with I<sub>0</sub> (absorption, illumination falloff). The sum normalizes it out, leaving ≈ α∂φ/∂x.' },
+    { q: 'A single DPC image (say DPC<sub>x</sub>) is approximately proportional to…',
+      options: [
+        'the phase gradient along the illumination axis',
+        'the absolute phase delay through the tissue',
+        'the absorption gradient along the illumination axis',
+        'the scattering coefficient beneath the focal plane'],
+      answer: 0,
+      why: 'DPC is a derivative signal. Getting φ itself means undoing that derivative, together with the system blur, which is the job of the phase OTF and Tikhonov inversion (lesson 2).' },
+    { q: 'Why does the handheld probe use four LEDs at 90° rather than two opposed ones?',
+      options: [
+        'Two opposed sources only measure gradients along one axis',
+        'Four sources are needed to cancel the tissue absorption',
+        'Four sources quadruple frame rate relative to two sources',
+        'Two sources cannot correct the GRIN lens field curvature'],
+      answer: 0,
+      why: 'One pair cancels absorption on its own. You need a second, orthogonal pair to get ∂φ/∂y; otherwise structure along the unsensed direction is lost. Sequential firing actually costs frame rate: 100 Hz per LED → 25 Hz phase.' },
+    { q: 'What gives qOBM its optical sectioning (~5 µm axial in this probe)?',
+      options: [
+        'Broad angular spread of low-coherence multiply scattered light',
+        'A confocal pinhole at the camera image plane',
+        'Short exposures that freeze motion between each LED',
+        'The coherence gate of a reference arm interferometer'],
+      answer: 0,
+      why: 'Diffuse light behaves like a high-NA, partially coherent condenser, so the phase transfer function has limited axial extent. There is no pinhole and no interferometer: qOBM is wide-field and non-interferometric.' }
+  ]);
+})();
+</script>
+</body>
+</html>

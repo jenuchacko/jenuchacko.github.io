@@ -1,4 +1,6 @@
 # Newest first. The home page shows the first four.
+- date: 2026-12-01
+  text: "New [notes section](/notes/), starting with [qOBM: quantitative phase imaging in thick tissue](/notes/qobm/)."
 - date: 2026-10-14
   text: "New interactive page: [FLIM decay ↔ phasor explorer](/interactive/phasor-explorer.html)."
 - date: 2026-10-01

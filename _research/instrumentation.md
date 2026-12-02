@@ -8,6 +8,8 @@ header:
 
 Much of my work starts at the optical table: designing and building microscopes, and finding ways to record more than intensity from each detected photon, such as its arrival time and wavelength.
 
+I am also learning to build a quantitative oblique back-illumination microscope (qOBM) for label-free phase imaging of thick tissue; my study notes are on the [qOBM notes page](/notes/qobm/).
+
 ## Selected work
 
 - [Hyperdimensional imaging contrast using an optical fiber](https://doi.org/10.3390/s21041201). *Sensors* 21(4), 2021.

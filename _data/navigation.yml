@@ -3,5 +3,7 @@ main:
     url: /research/
   - title: "Interactive"
     url: /interactive/
+  - title: "Notes"
+    url: /notes/
   - title: "CV"
     url: /cv/

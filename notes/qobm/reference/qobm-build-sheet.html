@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qOBM Build Sheet</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker"><a href="https://jenuchacko.github.io/notes/qobm/">← qOBM notes</a></p>
+<p class="kicker">qOBM · Reference</p>
+<h1>Build sheet: handheld qOBM</h1>
+<p class="subtitle">Everything Guang et al. (Nat. Commun. 2026) report about the hardware, the pipeline, and how they verified it. Numbers are as published. "Main" = main text, "S" = supplement.</p>
+
+<h2>Signal chain</h2>
+<table>
+<tr><th>Step</th><th>Operation</th><th>Source</th></tr>
+<tr><td>1 · Acquire</td><td>4 frames I<sub>x+</sub>, I<sub>x−</sub>, I<sub>y+</sub>, I<sub>y−</sub>; one LED at a time, TTL-synced, 100 Hz per LED, ≲4 ms exposure</td><td>Main Methods; S3</td></tr>
+<tr><td>2 · DPC</td><td><code>DPC = (I₊ − I₋)/(I₊ + I₋) ≈ α ∂φ/∂axis</code>, one per axis</td><td>S1.1 Eq. 1–2; main.m</td></tr>
+<tr><td>3 · Forward model</td><td>DPC<sub>i</sub>(k) = H<sub>i</sub>(k)·Φ(k); H from objective NA + Monte Carlo angular distribution of the back-scattered light</td><td>S1.2 Eq. 3</td></tr>
+<tr><td>4 · Invert</td><td><code>Φ = Σ H*ᵢ·DPCᵢ / (Σ|Hᵢ|² + α)</code>, Tikhonov α = 1.0×10⁻²</td><td>S1.3 Eq. 4</td></tr>
+<tr><td>5 · Output</td><td>iFFT → φ(x,y), 25 Hz live in LabVIEW + MATLAB nodes</td><td>S1.4</td></tr>
+</table>
+
+<h2>Hardware (Table S1)</h2>
+<table>
+<tr><th>Part</th><th>Spec / vendor</th><th>Role</th></tr>
+<tr><td>GRIN objective</td><td>0.8 NA, 2.3×; GRINTECH GT-MO-080-032-ACR-VISNIR-08-00</td><td>Distal high-NA collection, narrow tip</td></tr>
+<tr><td>Relay objective</td><td>Olympus LMPLFLN 20×, 0.4 NA, 12 mm WD</td><td>Re-images GRIN back image plane to infinity</td></tr>
+<tr><td>Tube lens</td><td>75 mm doublet, Thorlabs AC127-075-AB</td><td>Forms image on sensor</td></tr>
+<tr><td>Camera</td><td>Basler acA1920-150um (USB3)</td><td>Captures 4 raw frames per phase frame</td></tr>
+<tr><td>LEDs</td><td>4 × 720 nm, ~30 nm FWHM, LuxeonStar SinkPAD-II; driver 3023-D-E-700; heat sink CN40-30B</td><td>Illumination</td></tr>
+<tr><td>Coupling</td><td>16 mm aspheric condensers ACL25416U-A on LM2XY X/Y mounts</td><td>LED → fiber</td></tr>
+<tr><td>Fibers</td><td>PMMA, 0.5 NA, Ø0.75 mm, 4 m; at 90° around GRIN</td><td>Delivers off-axis injection</td></tr>
+<tr><td>Timing</td><td>USB TTL module (Black Box Toolkit) + transistor switch PCB</td><td>Sequential LED triggering synced to camera</td></tr>
+<tr><td>Mechanics</td><td>Machined Al front cap + curved body, SM05 tubes, SM05L30, SM05V05, SM05A1 C-mount</td><td>Working distance, focus adjust, grip</td></tr>
+</table>
+
+<h2>Performance as published</h2>
+<table>
+<tr><th>Metric</th><th>Value</th><th>How measured</th></tr>
+<tr><td>Lateral resolution</td><td>~0.8 µm (G10 E3, 1290 lp/mm)</td><td>USAF-type target, Fig. 1c</td></tr>
+<tr><td>Axial resolution</td><td>~5 µm</td><td>1 µm polystyrene beads, Fig. 1e</td></tr>
+<tr><td>Field of view</td><td>300 × 300 µm; &lt;20 µm focal shift centre→edge</td><td>Field curvature, Fig. 1d (field radius ≈ 0.55 mm)</td></tr>
+<tr><td>Phase sensitivity</td><td>~80 mrad ≈ 6 nm OPL</td><td>Std. of phase in flat 30×30 µm regions of a quartz litho target (100/200/300 nm steps) on a scattering phantom, S2</td></tr>
+<tr><td>Rate</td><td>25 Hz phase (100 Hz raw)</td><td>Methods</td></tr>
+<tr><td>Power at sample</td><td>~1.2 mW</td><td>Methods</td></tr>
+<tr><td>Depth</td><td>~200 µm in brain at 720 nm; focus set ~75 µm below probe surface</td><td>Discussion; Results</td></tr>
+</table>
+
+<h2>Known weak points (from paper and peer review)</h2>
+<ul>
+<li><strong>Field curvature</strong> from the GRIN lens. A flat sample is sharp only at the centre. In thick tissue you image a curved slice, which <em>can't</em> be flattened in 2D post-processing because out-of-focus light is rejected.</li>
+<li><strong>Blurry edges in vivo</strong> came from imperfect GRIN–sheath–tissue contact. The fix is the probe angle and a fold-free sheath.</li>
+<li><strong>Probe bulk</strong>: a standard 20× objective and camera sit in the handle. Reviewer 1 called this a limit on clinical use.</li>
+<li><strong>Reconstruction is not new</strong>: it is the same DPC + OTF + Tikhonov as benchtop qOBM.</li>
+<li><strong>Reference code caveat</strong>: <code>main.m</code> min-max normalizes each DPC and subtracts a hard-coded <code>phasemin</code>. Check what this does to absolute quantitation before you trust phase values.</li>
+</ul>
+
+<div class="nav">
+  <span><a href="../lessons/0001-four-images-to-phase-gradient.html">← Lesson 1: four images, one gradient</a></span>
+  <span>Updated 2026-11-23</span>
+</div>
+</main>
+</body>
+</html>

@@ -19,6 +19,13 @@ feature_row:
     url: /interactive/
     btn_label: "Try the widgets"
     btn_class: "btn--primary"
+  - image_path: /assets/images/teasers/notes.svg
+    alt: "Line drawing of an open notebook with a phase trace"
+    title: "Notes"
+    excerpt: "Study notes, lessons and reference sheets, starting with quantitative phase imaging in thick tissue (qOBM)."
+    url: /notes/
+    btn_label: "Read the notes"
+    btn_class: "btn--primary"
   - image_path: /assets/images/teasers/cv.svg
     alt: "Line drawing of a document"
     title: "Curriculum vitae"

@@ -6,7 +6,7 @@ Personal site of Jenu Varghese Chacko, built with Jekyll and the [Minimal Mistak
 
 ```
 _config.yml            site settings, sidebar profile and links
-_data/navigation.yml   top menu (Research · Interactive · CV)
+_data/navigation.yml   top menu (Research · Interactive · Notes · CV)
 _data/news.yml         news items on the home page (newest first)
 index.md               home page
 cv.md                  CV (plain Markdown; has a Print / save PDF button)
@@ -14,6 +14,8 @@ research.md            research index (cards built from _research/)
 _research/*.md         one page per research theme; `order:` sets card order
 interactive/index.md   widget gallery
 interactive/*.html     self-contained widgets (no front matter)
+notes/index.md         notes hub (cards for each set of notes)
+notes/qobm/            qOBM notes: index.md + self-contained lessons/, reference/, assets/
 assets/css/main.scss   colours and small style additions
 assets/images/         profile photo and card images
 ```

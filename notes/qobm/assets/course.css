@@ -1,0 +1,125 @@
+/* qOBM course — shared stylesheet. Every lesson and reference doc links this. */
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #fdfcf8;
+  --fg: #1f1d1a;
+  --muted: #6b665d;
+  --rule: #e4dfd3;
+  --accent: #9a3b1b;      /* rust: links, emphasis */
+  --accent-2: #1d5f7a;    /* teal: equations, sim labels */
+  --good: #2f6b3a;
+  --bad: #a2302a;
+  --card: #f6f3ea;
+  --code-bg: #f1ede2;
+  --measure: 40rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171614; --fg: #e9e5dc; --muted: #a29c90; --rule: #34312b;
+    --accent: #e08a62; --accent-2: #7fc0d8; --good: #7fc28b; --bad: #ef8a80;
+    --card: #211f1c; --code-bg: #262420;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171614; --fg: #e9e5dc; --muted: #a29c90; --rule: #34312b;
+  --accent: #e08a62; --accent-2: #7fc0d8; --good: #7fc28b; --bad: #ef8a80;
+  --card: #211f1c; --code-bg: #262420;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: 'Source Serif 4', Georgia, serif; line-height: 1.6;
+  padding: 3rem 16px 5rem;
+}
+main { max-width: calc(var(--measure) + 14rem); margin: 0 auto; position: relative; }
+main > * { max-width: var(--measure); }
+
+.kicker { font-family: 'IBM Plex Sans', sans-serif; font-size: .75rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+h1 { font-weight: 400; font-size: 2.2rem; line-height: 1.15; margin: 0 0 .6rem; }
+h2 { font-weight: 600; font-size: 1.25rem; margin: 2.6rem 0 .6rem; }
+h3 { font-weight: 600; font-size: 1.02rem; margin: 1.6rem 0 .4rem; }
+.subtitle { font-style: italic; color: var(--muted); font-size: 1.1rem; margin-top: 0; }
+p, li { hyphens: auto; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+code, .mono { font-family: 'IBM Plex Mono', monospace; font-size: .85em; background: var(--code-bg);
+  padding: .05em .3em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: .9rem 1rem; overflow-x: auto; border-radius: 4px; font-size: .82rem; }
+pre code { background: none; padding: 0; }
+
+/* Tufte-style sidenotes: in the margin on wide screens, inline on narrow. */
+.sidenote { float: right; clear: right; margin-right: -14rem; width: 12rem;
+  font-size: .78rem; line-height: 1.4; color: var(--muted); margin-top: .2rem; }
+.sidenote a { color: var(--muted); }
+@media (max-width: 62rem) {
+  .sidenote { float: none; display: block; margin: .5rem 0 .8rem; width: auto;
+    border-left: 2px solid var(--rule); padding-left: .7rem; }
+}
+
+/* Display equation */
+.eq { font-family: 'IBM Plex Mono', monospace; color: var(--accent-2); text-align: center;
+  margin: 1.2rem 0; font-size: .95rem; padding: .6rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+
+/* Callouts */
+.box { background: var(--card); border-left: 3px solid var(--accent); padding: .9rem 1.1rem; margin: 1.4rem 0; border-radius: 0 4px 4px 0; }
+.box.goal { border-color: var(--accent-2); }
+.box > :first-child { margin-top: 0; } .box > :last-child { margin-bottom: 0; }
+.box-title { font-family: 'IBM Plex Sans', sans-serif; font-size: .72rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .3rem; }
+
+/* Figures / widgets may run wider than the text measure */
+figure { margin: 1.8rem 0; max-width: calc(var(--measure) + 6rem) !important; }
+figcaption { font-size: .8rem; color: var(--muted); margin-top: .5rem; }
+
+/* Controls */
+.controls { font-family: 'IBM Plex Sans', sans-serif; font-size: .82rem; display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; align-items: center; margin: .8rem 0; }
+.controls label { display: flex; align-items: center; gap: .5rem; }
+.controls input[type=range] { width: 9rem; accent-color: var(--accent-2); }
+.controls output { font-family: 'IBM Plex Mono', monospace; min-width: 2.6rem; color: var(--accent-2); }
+button, .btn { font-family: 'IBM Plex Sans', sans-serif; font-size: .82rem; background: transparent; color: var(--fg);
+  border: 1px solid var(--rule); border-radius: 4px; padding: .35rem .8rem; cursor: pointer; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Image panels for simulators */
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .8rem; }
+.panel { margin: 0; }
+.panel canvas { width: 100%; height: auto; image-rendering: pixelated; display: block; border: 1px solid var(--rule); }
+.panel .lab { font-family: 'IBM Plex Sans', sans-serif; font-size: .74rem; color: var(--muted); margin-top: .25rem; }
+.panel .lab b { color: var(--fg); font-weight: 500; }
+
+/* Quiz widget (assets/quiz.js) */
+.quiz { margin: 1.4rem 0; }
+.quiz-q { margin: 0 0 1.6rem; }
+.quiz-q > p { font-weight: 600; margin: 0 0 .5rem; }
+.quiz-opt { display: block; width: 100%; text-align: left; margin: .3rem 0; padding: .55rem .8rem;
+  font-family: 'Source Serif 4', Georgia, serif; font-size: .92rem; line-height: 1.4; background: var(--card); }
+.quiz-opt.right { border-color: var(--good); color: var(--good); }
+.quiz-opt.wrong { border-color: var(--bad); color: var(--bad); text-decoration: line-through; }
+.quiz-opt:disabled { cursor: default; }
+.quiz-why { font-size: .88rem; color: var(--muted); border-left: 2px solid var(--accent-2); padding-left: .7rem; margin-top: .5rem; }
+.quiz-score { font-family: 'IBM Plex Sans', sans-serif; font-size: .85rem; color: var(--muted); }
+
+details { background: var(--card); padding: .6rem 1rem; border-radius: 4px; margin: 1rem 0; }
+summary { cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; font-size: .85rem; }
+
+/* Lesson nav / footer */
+.nav { font-family: 'IBM Plex Sans', sans-serif; font-size: .8rem; display: flex; justify-content: space-between; gap: 1rem;
+  border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 3rem; color: var(--muted); }
+
+/* Reference-doc tables */
+table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 1rem 0; }
+th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+
+@media print {
+  body { padding: 0; font-size: 11pt; background: #fff; color: #000; }
+  .sidenote { margin-right: -12rem; }
+  .controls, button, .nav { display: none; }
+  details { background: none; }
+  details > * { display: block !important; }
+  a { color: #000; }
+}
